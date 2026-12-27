@@ -1,0 +1,79 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  --bg: #fbfcfc;
+  --surface: #eef4f5;
+  --ink: #18242b;
+  --soft: #4d5f68;
+  --line: #ccd6d9;
+  --petrol: #0b4f5c;
+  --petrol-line: #3f7e89;
+  --on-petrol: #f2f8f8;
+  --on-petrol-soft: #bcd6da;
+  --sun: #f4b43a;
+  --sun-hover: #ffc95f;
+  --on-sun: #1d2a30;
+  --link: #0b5a69;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #10262c;
+  --surface: #163239;
+  --ink: #e8f0f1;
+  --soft: #a9bdc2;
+  --line: #315059;
+  --petrol: #17424c;
+  --petrol-line: #5d929c;
+  --link: #8fd0dc;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 'Archivo Variable', system-ui, sans-serif;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 9.2vw, 6.1rem); font-weight: 760; font-stretch: 122%; letter-spacing: -0.035em; line-height: 0.98; }
+h2 { font-size: 1.5rem; font-weight: 700; font-stretch: 112%; letter-spacing: -0.01em; }
+h3 { font-size: 1.2rem; font-weight: 680; }
+p { max-width: 66ch; text-wrap: pretty; }
+a { color: var(--link); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.wrap { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+.soft { color: var(--soft); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 4; background: var(--sun); color: var(--on-sun); padding: 0.6rem 1rem; }
+.skip:focus { top: 1rem; }
+
+.button {
+  display: inline-block; padding: 0.7rem 1.15rem; border: 1.5px solid currentColor; border-radius: 4px;
+  background: none; color: var(--ink); font-weight: 620; line-height: 1.2; text-decoration: none;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+.button:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.button.main { background: var(--sun); border-color: var(--sun); color: var(--on-sun); }
+.button.main:not([aria-disabled='true']):hover { background: var(--sun-hover); border-color: var(--sun-hover); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; align-items: center; }
+/* Text links in a row of actions are 44px high, so they are easy to tap. */
+.actions > a:not(.button) { padding-block: 0.55rem; }
+
+/* A section is a heading on the left and its content on the right. */
+.section { padding-block: clamp(2.75rem, 7vw, 5rem); border-top: 1px solid var(--line); }
+@media (min-width: 56rem) {
+  .section > .wrap { display: grid; grid-template-columns: 13rem minmax(0, 1fr); column-gap: 3rem; }
+}
+.section h2 { margin-bottom: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

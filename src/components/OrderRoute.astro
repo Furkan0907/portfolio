@@ -1,0 +1,77 @@
+---
+import type { Lang } from '../data/i18n';
+import { orderRoute, routeText } from '../data/projects';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="route" aria-labelledby="route-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="route-title">{routeText.title[lang]}</h2>
+      <button class="button main" type="button" data-play data-again={routeText.again[lang]} data-playing={routeText.playing[lang]} hidden>
+        {routeText.play[lang]}
+      </button>
+    </div>
+    <ol>
+      {orderRoute.map((stop) => (
+        <li>
+          <span class="dot" aria-hidden="true"></span>
+          <h3>{stop.label[lang]}</h3>
+          <p>{stop.text[lang]}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<script>
+  const route = document.querySelector<HTMLElement>('.route');
+  const button = route?.querySelector<HTMLButtonElement>('[data-play]');
+  if (route && button) {
+    const stops = [...route.querySelectorAll('li')];
+    const pause = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      button.setAttribute('aria-disabled', 'true');
+      button.textContent = button.dataset.playing!;
+      route.classList.add('moving');
+      stops.forEach((stop) => stop.classList.remove('done', 'here'));
+      for (const stop of stops) {
+        stop.classList.add('here');
+        await new Promise((resolve) => setTimeout(resolve, pause));
+        stop.classList.replace('here', 'done');
+      }
+      route.classList.remove('moving');
+      button.textContent = button.dataset.again!;
+      button.removeAttribute('aria-disabled');
+    });
+  }
+</script>
+<style>
+  .route { background: var(--petrol); color: var(--on-petrol); padding-block: clamp(2rem, 5vw, 3.25rem); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-bottom: 2.25rem; }
+  .button { min-width: 11.5rem; }
+  .button[aria-disabled='true'] { background: none; border-color: var(--petrol-line); color: var(--on-petrol); cursor: default; text-decoration: none; }
+  ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  li { position: relative; padding: 2.4rem 1.1rem 0 0; transition: opacity 0.3s; }
+  li::before { content: ''; position: absolute; top: 0.6rem; left: 0; right: 0; height: 2px; background: var(--petrol-line); }
+  li:last-child::before { display: none; }
+  li::after { content: ''; position: absolute; top: 0.6rem; left: 0; width: 100%; height: 2px; background: var(--sun); transform: scaleX(0); transform-origin: left; }
+  li:last-child::after { display: none; }
+  .dot { position: absolute; z-index: 1; top: 0; left: 0; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--petrol); border: 2px solid var(--petrol-line); transition: background 0.25s, border-color 0.25s; }
+  h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+  p { font-size: 0.95rem; line-height: 1.5; color: var(--on-petrol-soft); }
+  .moving li { opacity: 0.55; }
+  .moving li.here, .moving li.done { opacity: 1; }
+  .here .dot, .done .dot { background: var(--sun); border-color: var(--sun); }
+  .here::after { transform: scaleX(1); transition: transform 1.1s linear; }
+  .done::after { transform: scaleX(1); }
+  @media (max-width: 60rem) {
+    ol { grid-template-columns: 1fr; }
+    li { padding: 0 0 1.6rem 2.4rem; }
+    li:last-child { padding-bottom: 0; }
+    li::before, li::after { top: 0.4rem; left: 0.6rem; right: auto; width: 2px; height: 100%; transform-origin: top; }
+    li::after { transform: scaleY(0); }
+    .here::after, .done::after { transform: scaleY(1); }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+import type { Lang } from '../data/i18n';
+import { ui } from '../data/site';
+interface Props { stack: string; lang: Lang }
+const { stack, lang } = Astro.props;
+---
+<ul aria-label={ui.stack[lang]}>{stack.split(', ').map((item) => <li>{item}</li>)}</ul>
+<style>
+  ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  li { padding: 0.2rem 0.6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--soft); font-size: 0.9rem; line-height: 1.4; }
+</style>

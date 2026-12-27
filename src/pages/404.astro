@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, ui } from '../data/site';
+---
+<Base lang="en" title={`404, ${site.name}`} description={ui.notFound.en}>
+  <div class="wrap">
+    <h1>404</h1>
+    <p>{ui.notFound.en} <a href="/en/">{ui.notFoundLink.en}</a></p>
+    <p lang="tr">{ui.notFound.tr} <a href="/tr/">{ui.notFoundLink.tr}</a></p>
+  </div>
+</Base>
+<style>.wrap { padding-block: 4rem 7rem; } p { margin-top: 1rem; font-size: 1.2rem; }</style>

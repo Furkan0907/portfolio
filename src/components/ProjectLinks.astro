@@ -1,0 +1,14 @@
+---
+import type { Lang } from '../data/i18n';
+import type { Project } from '../data/projects';
+import { ui } from '../data/site';
+interface Props { project: Project; lang: Lang; more?: boolean }
+const { project, lang, more = false } = Astro.props;
+---
+<div class="actions">
+  {more && project.details && <a class="button" href={`/${lang}/projects/${project.slug}/`} aria-label={`${project.name[lang]}: ${ui.readMore[lang]}`}>{ui.readMore[lang]}</a>}
+  {project.live && <a href={project.live} aria-label={`${project.name[lang]}: ${ui.live[lang]}`}>{ui.live[lang]}</a>}
+  {project.repo && <a href={project.repo} aria-label={`${project.name[lang]}: ${ui.code[lang]}`}>{ui.code[lang]}</a>}
+  {project.video && <a href={project.video} aria-label={`${project.name[lang]}: ${ui.demo[lang]}`}>{ui.demo[lang]}</a>}
+  {!project.repo && <span class="soft">{ui.privateRepo[lang]}</span>}
+</div>

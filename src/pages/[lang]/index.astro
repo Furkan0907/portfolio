@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import OrderRoute from '../../components/OrderRoute.astro';
+import Parts from '../../components/Parts.astro';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+import Tags from '../../components/Tags.astro';
+import { languages, type Lang } from '../../data/i18n';
+import { about, facts, jobs, school, site, skills, ui } from '../../data/site';
+import { projects } from '../../data/projects';
+
+export const getStaticPaths = () => languages.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const other: Lang = lang === 'en' ? 'tr' : 'en';
+const [main, ...rest] = projects;
+---
+<Base lang={lang} title={`${site.name}, ${ui.role[lang]}`} description={ui.description[lang]}>
+  <div class="wrap hero">
+    <h1>{site.name}</h1>
+    <div class="opening">
+      <div>
+        <p class="intro">{ui.intro[lang]}</p>
+        <div class="actions">
+          <a class="button main" href={`/${site.cv[lang]}`}>{ui.downloadCv[lang]}</a>
+          <a href={`/${site.cv[other]}`} hreflang={other}>{ui.otherCv[lang]}</a>
+          <a href={site.links.github} rel="me">GitHub</a>
+          <a href={site.links.linkedin} rel="me">LinkedIn</a>
+          <a href="#contact">{ui.contact[lang]}</a>
+        </div>
+      </div>
+      <dl class="facts">{facts.map((fact) => <div><dt>{fact.name[lang]}</dt><dd>{fact.value[lang]}</dd></div>)}</dl>
+    </div>
+  </div>
+
+  <OrderRoute lang={lang} />
+
+  <section class="section first" id="about">
+    <div class="wrap">
+      <h2>{ui.about[lang]}</h2>
+      <div class="flow">{about.map((text) => <p>{text[lang]}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="wrap">
+      <h2>{ui.projects[lang]}</h2>
+      <div>
+        <article class="lead">
+          <div>
+            <h3>{main.name[lang]}</h3>
+            <p class="soft small">{main.date[lang]}</p>
+            <p class="summary">{main.summary[lang]}</p>
+            <ProjectLinks project={main} lang={lang} more />
+          </div>
+          {main.parts && <Parts parts={main.parts} lang={lang} />}
+        </article>
+        {rest.map((project) => (
+          <article class="row">
+            <div>
+              <h3>{project.name[lang]}</h3>
+              <p class="soft small">{project.date[lang]}</p>
+            </div>
+            <div>
+              <p>{project.summary[lang]}</p>
+              {project.result && <p class="result">{project.result[lang]}</p>}
+              {project.stack && <Tags stack={project.stack} lang={lang} />}
+              <ProjectLinks project={project} lang={lang} more />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="experience">
+    <div class="wrap">
+      <h2>{ui.experience[lang]}</h2>
+      <div>
+        {jobs.map((job) => (
+          <article>
+            <h3>{job.title[lang]}, {job.company}</h3>
+            <p class="soft small">{job.date[lang]} · {job.place[lang]}</p>
+            <ul class="points">{job.points.map((point) => <li>{point[lang]}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="education">
+    <div class="wrap">
+      <h2>{ui.education[lang]}</h2>
+      <div>
+        <h3>{school.name[lang]}</h3>
+        <p>{school.degree[lang]}</p>
+        <p class="soft small">{school.date[lang]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="wrap">
+      <h2>{ui.skills[lang]}</h2>
+      <dl class="skills">{skills.map((group) => <div><dt>{group.name[lang]}</dt><dd>{group.items[lang]}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap">
+      <h2>{ui.contact[lang]}</h2>
+      <div class="flow">
+        <p>{ui.contactText[lang]}</p>
+        <p class="email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <div class="actions">
+          <button class="button" type="button" data-copy={site.email} data-done={ui.copied[lang]} data-failed={ui.copyFailed[lang]}>{ui.copyEmail[lang]}</button>
+          <a href={site.links.linkedin} rel="me">LinkedIn</a>
+          <a href={site.links.github} rel="me">GitHub</a>
+          <a href={site.links.leetcode} rel="me">LeetCode</a>
+        </div>
+        <p class="status" role="status"></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const status = document.querySelector('[role=status]');
+  button?.addEventListener('click', async () => {
+    let message = button.dataset.done!;
+    try { await navigator.clipboard.writeText(button.dataset.copy!); } catch { message = button.dataset.failed!; }
+    if (status) status.textContent = message;
+  });
+</script>
+<style>
+  .hero { padding-block: clamp(2.5rem, 8vw, 5.5rem) clamp(2.5rem, 6vw, 4.25rem); }
+  .opening { display: grid; gap: 2.5rem 4rem; margin-top: 1.75rem; }
+  .intro { font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.45; margin-bottom: 1.75rem; }
+  .facts { border-left: 3px solid var(--sun); padding-left: 1.25rem; }
+  .facts > div + div { margin-top: 0.9rem; }
+  .facts dt { font-size: 0.95rem; font-weight: 500; color: var(--soft); }
+  .facts dd { line-height: 1.45; font-weight: 560; text-wrap: pretty; }
+  @media (min-width: 56rem) { .opening { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+  .first { border-top: 0; }
+  .flow > * + * { margin-top: 1.1rem; }
+  .small { font-size: 0.97rem; }
+  .lead { display: grid; gap: 1.75rem; margin-bottom: 1rem; padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+  .lead h3 { font-size: clamp(2rem, 5vw, 3rem); font-stretch: 116%; letter-spacing: -0.025em; }
+  .lead .summary { font-size: 1.15rem; line-height: 1.5; margin-block: 0.9rem 1.25rem; }
+  .result { font-weight: 620; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row { display: grid; gap: 0.75rem 2rem; padding-block: 1.75rem; }
+  .row:last-child { padding-bottom: 0; }
+  .row > div:last-child > :global(* + *) { margin-top: 0.7rem; }
+  .row > div:last-child > :global(.actions) { margin-top: 0.9rem; }
+  @media (min-width: 44rem) { .row { grid-template-columns: 13rem minmax(0, 1fr); } }
+  .points { margin-top: 0.9rem; padding-left: 1.1rem; list-style: disc; max-width: 68ch; }
+  .points li + li { margin-top: 0.5rem; }
+  .skills > div { padding-block: 0.85rem; border-top: 1px solid var(--line); display: grid; gap: 0.1rem 2rem; }
+  .skills > div:first-child { padding-top: 0; border-top: 0; }
+  dt { font-weight: 650; }
+  @media (min-width: 44rem) { .skills > div { grid-template-columns: 13rem minmax(0, 1fr); } }
+  .email { font-size: clamp(1.15rem, 4.6vw, 1.9rem); font-weight: 650; overflow-wrap: anywhere; }
+  .status { min-height: 1.6em; }
+</style>

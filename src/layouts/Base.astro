@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+import type { Lang } from '../data/i18n';
+import { site, ui } from '../data/site';
+
+interface Props { lang: Lang; title: string; description: string; /** Path after the language, e.g. `projects/vendora/`. */ path?: string }
+const { lang, title, description, path = '' } = Astro.props;
+const other: Lang = lang === 'en' ? 'tr' : 'en';
+const url = (l: Lang) => new URL(`/${l}/${path}`, Astro.site).href;
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: ui.role.en, url: url('en'),
+  email: `mailto:${site.email}`, sameAs: Object.values(site.links),
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Akdeniz University' },
+};
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url(lang)} />
+    <link rel="alternate" hreflang="en" href={url('en')} />
+    <link rel="alternate" hreflang="tr" href={url('tr')} />
+    <link rel="alternate" hreflang="x-default" href={url('en')} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'tr_TR'} />
+    <meta property="og:image" content={new URL(`/og-${lang}.png`, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">{ui.skip[lang]}</a>
+    <header>
+      <div class="wrap top">
+      <a class="home" href={`/${lang}/`}>{site.name}</a>
+      <nav aria-label={ui.menu[lang]}>
+        <a href={`/${lang}/#projects`}>{ui.projects[lang]}</a>
+        <a href={`/${lang}/#experience`}>{ui.experience[lang]}</a>
+        <a href={`/${lang}/#skills`}>{ui.skills[lang]}</a>
+        <a href={`/${lang}/#contact`}>{ui.contact[lang]}</a>
+      </nav>
+      <div class="tools">
+        <button type="button" data-theme-toggle aria-label={ui.theme[lang]} title={ui.themeShort[lang]}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" /></svg>
+        </button>
+        <a href={`/${other}/${path}`} hreflang={other} lang={other}>{other === 'en' ? 'English' : 'Türkçe'}</a>
+      </div>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <footer class="wrap">
+      <span>© {year} {site.name}</span>
+      <a href={site.links.instagram} rel="me">Instagram</a>
+    </footer>
+    <script>
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch { /* the choice lasts for this page only */ }
+      });
+    </script>
+  </body>
+</html>
+<style>
+  header { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; padding-block: 0.6rem; }
+  .top a, .top button { color: var(--ink); text-decoration: none; padding: 0.55rem 0; }
+  .top a:hover, .top button:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .home { font-weight: 700; }
+  nav, .tools { display: flex; gap: 1.25rem; }
+  .tools { margin-left: auto; }
+  .tools { align-items: center; }
+  .tools button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+  .tools svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .tools path { fill: currentColor; }
+  @media (min-width: 44.01rem) { header { position: sticky; top: 0; z-index: 3; } }
+  footer { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.75rem; border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--soft); }
+  footer a { color: inherit; }
+  @media (max-width: 44rem) {
+    .home { flex: 1; }
+    nav { order: 3; width: 100%; }
+  }
+</style>

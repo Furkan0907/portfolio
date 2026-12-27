@@ -1,0 +1,51 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Architecture from '../../../components/Architecture.astro';
+import Parts from '../../../components/Parts.astro';
+import ProjectLinks from '../../../components/ProjectLinks.astro';
+import Tags from '../../../components/Tags.astro';
+import { languages, type Lang } from '../../../data/i18n';
+import { site, ui } from '../../../data/site';
+import { projects, type Project } from '../../../data/projects';
+
+export const getStaticPaths = () =>
+  languages.flatMap((lang) =>
+    projects.filter((project) => project.details).map((project) => ({ params: { lang, slug: project.slug }, props: { project } })),
+  );
+const { project } = Astro.props as { project: Project };
+const lang = Astro.params.lang as Lang;
+const details = project.details!;
+---
+<Base lang={lang} path={`projects/${project.slug}/`} title={`${project.name[lang]}, ${site.name}`} description={project.summary[lang]}>
+  <div class="wrap intro">
+    <a href={`/${lang}/#projects`}>{ui.back[lang]}</a>
+    <h1>{project.name[lang]}</h1>
+    <p class="summary">{project.summary[lang]}</p>
+    <p class="soft">{project.date[lang]}</p>
+    {project.stack && <Tags stack={project.stack} lang={lang} />}
+    <div class="links"><ProjectLinks project={project} lang={lang} /></div>
+    {details.note && <p class="note">{details.note[lang]}</p>}
+  </div>
+  {project.parts && <section class="section"><div class="wrap"><h2>{ui.parts[lang]}</h2><Parts parts={project.parts} lang={lang} /></div></section>}
+  <section class="section"><div class="wrap"><h2>{ui.problem[lang]}</h2><p>{details.problem[lang]}</p></div></section>
+  <section class="section"><div class="wrap"><h2>{ui.work[lang]}</h2><ul class="work">{details.work.map((item) => <li>{item[lang]}</li>)}</ul></div></section>
+  <section class="section"><div class="wrap"><h2>{ui.architecture[lang]}</h2><Architecture layers={details.layers} lang={lang} /></div></section>
+  <section class="section">
+    <div class="wrap">
+      <h2>{ui.decisions[lang]}</h2>
+      <div class="decisions">{details.decisions.map((item) => <article><h3>{item.title[lang]}</h3><p>{item.text[lang]}</p></article>)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .intro { padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(2.5rem, 6vw, 4rem); }
+  h1 { font-size: clamp(2.3rem, 7.5vw, 4.6rem); margin-block: 1.25rem 1.4rem; }
+  .summary { font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.5; margin-bottom: 1rem; }
+  .soft { margin-bottom: 0.8rem; }
+  .links { margin-top: 1rem; }
+  .note { margin-top: 1.6rem; padding: 0.9rem 1.1rem; background: var(--sun); color: var(--on-sun); border-radius: 4px; max-width: 40rem; }
+  .work { list-style: disc; padding-left: 1.1rem; max-width: 68ch; }
+  .work li + li { margin-top: 0.75rem; }
+  .decisions { display: grid; gap: 1.75rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .decisions p { margin-top: 0.45rem; }
+</style>
