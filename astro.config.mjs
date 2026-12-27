@@ -1,12 +1,12 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Vercel sets VERCEL_PROJECT_PRODUCTION_URL to the production domain, also after a custom
-// domain is added. SITE_URL overrides it on any other host.
-const { SITE_URL, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
+// The public address, used in canonical links, the sitemap and share previews.
+// Change it here when the domain changes. SITE_URL overrides it.
+const site = process.env.SITE_URL || 'https://furkan-demirci.vercel.app';
 
 export default defineConfig({
-  site: SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL ? `https://${VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:4321'),
+  site,
   trailingSlash: 'always',
   integrations: [
     sitemap({

@@ -33,5 +33,5 @@ A project with `details` gets its own page.
 
 ## Deployment
 
-Import the repository on Vercel; no settings are needed. The production address is read from
-Vercel's `VERCEL_PROJECT_PRODUCTION_URL`. On another host, set `SITE_URL` when building.
+Live at [furkan-demirci.vercel.app](https://furkan-demirci.vercel.app). Vercel deploys every push to `main`.
+If the address changes, update it in `astro.config.mjs` or set `SITE_URL` when building.
